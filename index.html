@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FACK Reisdossier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  FACK: plechtig-ambtelijk, maar warm en een beetje fout
+   IDEA   houten regenboogspeelgoed: elke dag een boog, kaartjes als blokjes
+   PICTURE regenboogbogen bovenaan, dagblokken als bogen, toekomst wazig
+   COLOUR berkenhout #F6EDE0 met houtnerf, regenboog, wit, blauw voor de hoofdactie
+   TYPE   Bricolage Grotesque 800 koppen (Jeroens keuze), DM Sans tekst
+   LAYOUT één telefoonkolom van max 440px, gecentreerd op desktop */
+:root{color-scheme:light;--hout:#F6EDE0;--ink:#2A2119;--zacht:#6B5B48;--rood:#C2412D;--oranje:#E08A3C;--geel:#EBB940;--groen:#4F8A55;--blauw:#2F5F94;--paars:#6A4C86;
+--nerf:url(hout.png)}
+*{box-sizing:border-box;min-width:0}
+html{background:#E9DCC6}
+body{margin:0;color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.tel{max-width:440px;margin:0 auto;min-height:100vh;background-color:var(--hout);background-image:var(--nerf);background-size:390px 844px;padding:max(18px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom));position:relative}
+h1,h2,h3,.kop{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:1.02}
+h2{font-size:24px;line-height:1.1}
+h3{font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blauw);outline-offset:2px}
+a{color:var(--blauw)}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:40px}
+.merk{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px}
+.pil{display:flex;align-items:center;gap:7px;background:var(--ink);color:var(--hout);padding:7px 14px;border-radius:999px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px}
+.boog{display:block;margin:14px auto 0;width:200px;height:102px}
+.hero{text-align:center;padding:12px 0 0}
+.hero p{color:var(--zacht);margin-top:8px;font-size:15px}
+.hoofd{display:block;width:100%;text-align:center;background:var(--blauw);color:#fff;border:0;padding:17px;border-radius:999px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;text-decoration:none;min-height:54px}
+.hoofd:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--blauw);text-decoration:underline;padding:10px;font-size:15px;min-height:44px}
+/* login */
+.code{display:flex;flex-direction:column;gap:14px;margin-top:26px}
+.code label{font-weight:600}
+.code input{width:100%;font:800 30px/1 'Bricolage Grotesque',sans-serif;letter-spacing:.18em;text-align:center;padding:16px 10px;border-radius:18px;border:2px solid #D8C7AE;background:#fff;color:var(--ink)}
+.melding{font-size:15px;min-height:1.5em}
+.melding.fout{color:var(--rood)}
+.stempel{margin:30px auto 0;width:max-content;border:2.5px solid var(--rood);color:var(--rood);padding:6px 14px;border-radius:8px;transform:rotate(-4deg);font-weight:700;font-size:13px}
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:22px;align-items:end;position:relative;z-index:2}
+.dag{border:3px solid transparent;border-bottom:0;border-radius:20px 20px 0 0;padding:8px 6px 8px;text-align:center;color:#fff;min-height:62px;margin-bottom:5px;opacity:.92}
+.dag .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;line-height:1;display:block}
+.dag .w{font-size:12px;font-weight:600}
+.dag[aria-selected=true]{opacity:1;padding:13px 6px 14px;margin-bottom:-3px;border-color:var(--k);box-shadow:0 -4px 10px rgba(42,33,25,.12)}
+.dag[aria-selected=true] .n{font-size:34px}
+.paneel{border:3px solid var(--k,#C2412D);border-radius:20px;background:rgba(255,253,249,.82);padding:14px 12px 16px;position:relative;z-index:1}
+.paneel.l0{border-top-left-radius:0}.paneel.l2{border-top-right-radius:0}
+.wazig{filter:blur(7px);user-select:none;pointer-events:none}
+.slot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:4px}
+.slot>div{background:rgba(255,253,249,.92);border-radius:18px;padding:18px 16px;box-shadow:0 4px 16px rgba(42,33,25,.1)}
+.slot .kop{display:block;font-size:24px;line-height:1.1}
+.slot .grt{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:52px;line-height:1}
+.upg{margin-top:18px;padding-top:14px;border-top:2px dashed #E2D3BD}
+.upg h3{font-size:20px;font-weight:800}
+/* brievenbus */
+.bus{position:relative;width:48px;height:48px;border:0;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center}
+.bol{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#D7261E;color:#fff;font-size:12px;font-weight:700;line-height:20px;padding:0 5px;border:2px solid var(--hout)}
+.shkop{display:flex;justify-content:space-between;align-items:center}
+.kruis{width:44px;height:44px;border:0;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.post{display:flex;flex-direction:column;gap:10px;max-height:70vh;overflow-y:auto}
+.brief{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.brief .wanneer{font-size:13px;color:var(--zacht);font-weight:600}
+.brief.nieuw{box-shadow:inset 0 0 0 2px #D7261E}
+.pakje{width:120px;height:120px;margin:4px auto 0;display:block}
+.pakje .deksel{transition:transform .7s cubic-bezier(.3,1.6,.5,1);transform-origin:60px 46px}
+.pakje.open .deksel{transform:translate(18px,-34px) rotate(18deg)}
+.pakje .strik{transition:opacity .4s}
+.pakje.open .strik{opacity:0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+.confetti i{position:absolute;width:9px;height:14px;border-radius:2px;animation:val 1.6s ease-in forwards}
+@keyframes val{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),110vh) rotate(720deg);opacity:.6}}
+.sectie{margin-top:26px}
+.sectie>h2{margin-bottom:4px}
+.sub{color:var(--zacht);font-size:15px;margin-bottom:12px}
+.lijst{display:flex;flex-direction:column;gap:8px}
+.kaart{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px}
+.stip{width:14px;height:14px;border-radius:7px;flex:none}
+.kaart .tx{flex:1}
+.kaart .t{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13px;color:var(--zacht);white-space:nowrap}
+.kaart .wat{font-weight:600;font-size:16px;line-height:1.3}
+.kaart .info{font-size:14px;color:var(--zacht)}
+.vink{flex:none;border:2px solid #D8C7AE;background:#fff;border-radius:22px;width:44px;height:44px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;color:var(--blauw)}
+.vink.aan{background:var(--groen);border-color:var(--groen);color:#fff}
+.label{display:inline-block;font-size:12px;font-weight:600;background:#F3E6D2;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px;color:var(--zacht)}
+.geheim{background:rgba(255,255,255,.7);border-radius:18px;padding:18px;text-align:center}
+.geheim .kop{font-size:40px;line-height:1}
+.noot{background:#fff;border-radius:16px;padding:14px;font-size:15px;color:var(--zacht)}
+/* bonus */
+.raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tegel{background:#fff;border:0;border-radius:18px 18px 8px 8px;padding:12px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font-weight:600;font-size:15px;line-height:1.25}
+.tegel .mini{width:30px;height:16px}
+.tegel:active{transform:scale(.97)}
+.wens{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px}
+.wens .tx{flex:1}
+.klein{border:0;background:var(--blauw);color:#fff;border-radius:999px;padding:0 14px;height:44px;font-weight:600;font-size:14px;flex:none}
+.klein.gevraagd{background:#E7DCCB;color:var(--zacht)}
+/* status */
+.status{display:flex;flex-direction:column;gap:6px}
+.st{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.75);border-radius:12px;padding:9px 12px;font-size:14px}
+.st b{font-weight:600}
+.badge{font-weight:600;font-size:13px;white-space:nowrap}
+.b-nieuw{color:var(--oranje)}.b-onderweg{color:var(--blauw)}.b-gedaan{color:var(--groen)}
+/* munten */
+.munten{display:flex;gap:12px;flex-wrap:wrap}
+.munt{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;text-align:center;font-size:12px;line-height:1.2;color:var(--zacht)}
+.munt i{width:44px;height:44px;border-radius:22px;border:2px dashed #9C8B74;display:flex;align-items:center;justify-content:center}
+.munt.ja i{border:0;background:var(--geel)}
+/* inspiratie */
+.inspi{background:var(--paars);color:#fff;border-radius:24px 24px 12px 12px;padding:22px 20px}
+.inspi blockquote{margin:10px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.inspi .wie{margin-top:10px;font-size:14px;opacity:.85}
+.inspi a{color:#fff}
+.geelknop{display:block;margin-top:16px;border:0;background:var(--geel);color:var(--ink);border-radius:999px;padding:0 20px;height:48px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px}
+.kijk{display:inline-block;margin-top:10px;font-weight:600}
+.voet{text-align:center;color:var(--zacht);font-size:13px;margin-top:34px}
+/* sheet */
+.sluier{position:fixed;inset:0;background:rgba(42,33,25,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sluier.open{display:flex}
+.sheet{background:var(--hout);background-image:var(--nerf);background-size:390px 844px;width:100%;max-width:440px;border-radius:28px 28px 0 0;padding:24px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:op .25s ease-out}
+@keyframes op{from{transform:translateY(40px);opacity:0}}
+.keuzes{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #D8C7AE;background:#fff;border-radius:999px;padding:0 14px;height:44px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--blauw);background:var(--blauw);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--hout);padding:10px 16px;border-radius:999px;font-size:14px;z-index:10;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.zie{opacity:1}
+.verborgen{display:none!important}
+/* verhalen */
+.vh{display:flex;gap:12px;align-items:flex-start;background:#fff;border:0;border-radius:18px 18px 8px 8px;padding:14px;text-align:left;width:100%}
+.vh .tx{flex:1}
+.vh .kop{font-size:18px;line-height:1.15;display:block}
+.vh .zin{display:block;font-size:14px;color:var(--zacht);margin-top:4px}
+.vh .door{display:block;font-size:13px;font-weight:600;margin-top:6px}
+.vh .pijl{flex:none;margin-top:4px}
+.terug{display:flex;align-items:center;gap:4px;border:0;background:#fff;border-radius:999px;height:44px;padding:0 16px 0 10px;font-weight:600;font-size:15px}
+#verhaal{margin-top:22px}
+#verhaal h1{font-size:32px}
+#verhaal .bron{color:var(--zacht);font-size:14px;margin-top:8px}
+#verhaal .lees{font-size:17px;line-height:1.6;margin-top:20px}
+#verhaal .lees p+p{margin-top:12px}
+#verhaal .vol{font-size:17px;line-height:1.65}
+#verhaal .vol p{white-space:pre-line}
+#verhaal .vol p+p{margin-top:16px}
+.cit{margin:22px 0 0;background:#fff;border-radius:22px 22px 10px 10px;padding:18px 18px 16px}
+.cit .aanh{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:48px;line-height:.6;display:block;height:22px}
+.cit q{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:21px;line-height:1.25;letter-spacing:-.01em;quotes:none;white-space:pre-line}
+.cit .nl{display:block;font-size:15px;color:var(--zacht);margin-top:8px}
+.credits{margin-top:24px;background:rgba(255,253,249,.85);border:2px dashed #D8C7AE;border-radius:18px;padding:16px;font-size:14px;color:var(--zacht);display:flex;flex-direction:column;gap:12px}
+.credits b{color:var(--ink)}
+/* punten */
+button.pil{border:0;min-height:40px}
+.isub{font-size:15px;opacity:.9;margin:4px 0 14px}
+.inspi .vh{background:#fff;color:var(--ink)}
+.inspi .vh.klaar{background:rgba(255,255,255,.82)}
+.ptn{flex:none;align-self:center;background:var(--geel);color:var(--ink);border-radius:999px;padding:3px 9px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;white-space:nowrap}
+.ptn.af{background:#E7DCCB;color:var(--zacht)}
+.prijs{align-self:flex-start;background:var(--ink);color:var(--hout);border-radius:999px;padding:2px 9px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13px;white-space:nowrap}
+.tegel .rij1{display:flex;justify-content:space-between;align-items:center;width:100%}
+.tegel.duur{opacity:.55}
+.groot{margin-top:22px;background:var(--paars);color:#fff;border-radius:24px 24px 12px 12px;padding:26px 22px}
+.groot q{display:block;quotes:none;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;line-height:1.12;letter-spacing:-.02em}
+.groot .wie{margin-top:14px;font-size:15px;opacity:.9}
+.uit{margin-top:26px}
+/* album */
+.album{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-top:16px;border-radius:20px;scrollbar-width:none}
+.album::-webkit-scrollbar{display:none}
+.dia{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;background:#2A2119;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;height:min(68vh,560px)}
+.dia img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.al-nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700}
+/* jeroen */
+.jr .rij{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:16px;padding:12px 14px}
+.jr .knoppen{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tel" id="app">
+
+<!-- ===== LOGIN ===== -->
+<section id="v-login">
+  <div class="top"><span class="merk">FACK</span></div>
+  <svg class="boog" viewBox="0 0 220 112" aria-hidden="true"><path d="M10 110A100 100 0 0 1 210 110" fill="none" stroke="#C2412D" stroke-width="16" stroke-linecap="round"/><path d="M28 110A82 82 0 0 1 192 110" fill="none" stroke="#E08A3C" stroke-width="16" stroke-linecap="round"/><path d="M46 110A64 64 0 0 1 174 110" fill="none" stroke="#EBB940" stroke-width="16" stroke-linecap="round"/><path d="M64 110A46 46 0 0 1 156 110" fill="none" stroke="#4F8A55" stroke-width="16" stroke-linecap="round"/><path d="M82 110A28 28 0 0 1 138 110" fill="none" stroke="#2F5F94" stroke-width="16" stroke-linecap="round"/></svg>
+  <div class="hero">
+    <h1>Uw reisdossier</h1>
+    <p>FACK Premium wintertrip-in-huis · 21 t/m 23 december 2026</p>
+  </div>
+  <form class="code" id="f-code" autocomplete="off">
+    <label for="code">Welkom, mevrouw Dohmen. Vul uw persoonlijke toegangscode in.</label>
+    <input id="code" inputmode="numeric" placeholder="_ _ _ _ _ _" maxlength="14" aria-describedby="m-code">
+    <p class="melding" id="m-code" role="status"></p>
+    <button class="hoofd" type="submit">Open mijn reisdossier</button>
+  </form>
+  <div class="stempel">GESELECTEERD · STEEKPROEF n = 1</div>
+</section>
+
+<!-- ===== REISDOSSIER ===== -->
+<section id="v-dossier" class="verborgen">
+  <div class="top"><button class="pil" id="pil" type="button" aria-label="Uw punten, naar punten verdienen"><svg width="16" height="16" viewBox="0 0 24 24" fill="#EBB940" stroke="#EBB940" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span id="saldo">0</span></button><button class="bus" id="bus" type="button" aria-label="Postvak"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#2A2119" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 27V14a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v13z"/><path d="M11 8a6 6 0 0 1 6 6v13"/><path d="M21 14h4"/><path d="M23 8V3h5v3h-5"/></svg><span class="bol verborgen" id="bol"></span></button></div>
+  <svg class="boog" viewBox="0 0 220 112" aria-hidden="true"><path d="M10 110A100 100 0 0 1 210 110" fill="none" stroke="#C2412D" stroke-width="16" stroke-linecap="round"/><path d="M28 110A82 82 0 0 1 192 110" fill="none" stroke="#E08A3C" stroke-width="16" stroke-linecap="round"/><path d="M46 110A64 64 0 0 1 174 110" fill="none" stroke="#EBB940" stroke-width="16" stroke-linecap="round"/><path d="M64 110A46 46 0 0 1 156 110" fill="none" stroke="#4F8A55" stroke-width="16" stroke-linecap="round"/><path d="M82 110A28 28 0 0 1 138 110" fill="none" stroke="#2F5F94" stroke-width="16" stroke-linecap="round"/></svg>
+  <div class="hero">
+    <h1 style="font-size:44px">Wintertrip</h1>
+  </div>
+
+  <div class="tabs" id="dagen" role="tablist" aria-label="Dagen"></div>
+  <div class="paneel" id="dagpaneel" role="tabpanel"></div>
+
+  <div class="sectie">
+    <h2>Bonusknoppen</h2>
+    <p class="sub">Eén tik en Jeroen komt in actie. Elke knop kost punten; die verdient u in het paarse vak hieronder.</p>
+    <div class="raster" id="bonus"></div>
+  </div>
+
+  <div class="sectie" id="s-punten">
+    <div class="inspi">
+      <h2>Punten verdienen</h2>
+      <p class="isub">Lees, kijk en laat u inspireren. Alles levert één keer punten op.</p>
+      <div class="lijst" id="verdien"></div>
+      <button class="geelknop" id="meer" type="button">Bekijk meer</button>
+    </div>
+  </div>
+
+  <div class="sectie verborgen" id="s-status">
+    <h3 style="margin-bottom:8px">Uw aanvragen</h3>
+    <div class="status" id="status"></div>
+  </div>
+
+  <p class="voet">FACK · Wij zien wat u zelf over het hoofd ziet</p>
+</section>
+
+<!-- ===== VERHAAL ===== -->
+<section id="v-verhaal" class="verborgen">
+  <div class="top"><button class="terug" id="terug" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2119" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Terug</button><span class="merk">FACK</span></div>
+  <article id="verhaal"></article>
+</section>
+
+<!-- ===== JEROEN ===== -->
+<section id="v-jeroen" class="verborgen jr">
+  <div class="top"><span class="merk">FACK · achter de schermen</span></div>
+  <div class="sectie">
+    <h1>Aanvragen van Roos</h1>
+    <p class="sub" id="j-uitleg">Laat dit scherm open staan. Nieuwe aanvragen verschijnen vanzelf.</p>
+    <button class="hoofd" id="j-geluid" type="button">Geluid aan bij nieuwe aanvraag</button>
+    <div class="lijst" id="j-lijst" style="margin-top:14px"></div>
+  </div>
+  <div class="sectie">
+    <h3>Voorproeven</h3>
+    <p class="sub">Alleen op dit toestel: bekijk het dossier alsof het al die dag is.</p>
+    <div class="keuzes" id="j-preview"></div>
+    <p style="margin-top:12px"><button class="link" id="j-test" type="button" style="padding-left:0">Stuur een testaanvraag</button> · <a href="#">Open het dossier</a></p>
+  </div>
+  <div class="sectie">
+    <h3>Opnieuw beginnen</h3>
+    <p class="sub">Wist punten, verzoeken en geopende cadeautjes. Dit werkt alleen op het toestel waarop je dit scherm opent. Wil je het bij Roos resetten, open dan deze pagina op haar telefoon.</p>
+    <button class="klein" id="j-reset" type="button" style="background:var(--rood)">Punten en verzoeken resetten</button>
+    <div class="noot verborgen" id="j-zeker" style="margin-top:10px">
+      <p style="color:var(--ink);font-weight:600">Weet je het zeker? Dit kan niet ongedaan worden.</p>
+      <div class="knoppen" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="klein" id="j-ja" type="button" style="background:var(--rood)">Ja, alles resetten</button><button class="klein gevraagd" id="j-nee" type="button">Annuleren</button></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="sluier" id="sluier"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-kop" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const WA = '31653511006'; // Jeroens nummer, bv. '316xxxxxxxx'; leeg = Roos kiest zelf in WhatsApp
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opslag = {
+  get(k, d){ try{ const v = localStorage.getItem('fack-'+k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('fack-'+k, JSON.stringify(v)); }catch(e){} }
+};
+const KLEUR = ['#C2412D','#E08A3C','#EBB940','#4F8A55','#2F5F94','#6A4C86'];
+
+const DAGEN = [
+  {nr:21, naam:'maandag', kleur:'#C2412D', titel:'Maandag: landen', items:[
+    {id:'ma1', t:'11:00', wat:'Massage', info:'Siam Thai Massage', p:30},
+    {id:'ma2', t:'12:30', wat:'Lunch in de stad', info:'Bij Billy’s', p:20},
+    {id:'ma3', t:'14:30', wat:'In bed met thee, chocola en een serie', info:'En met elkaar', p:30}
+  ], noot:'De avond is vrij. Kies hieronder een extraatje, of doe helemaal niks. Ook dat telt.'},
+  {nr:22, naam:'dinsdag', kleur:'#E08A3C', titel:'Dinsdag: uitslapen', items:[
+    {id:'di1', t:'Ochtend', wat:'Uitslapen met ontbijt op bed', info:'Wekker uit. Het ontbijt komt naar u toe.', p:20},
+    {id:'di2', t:'10:00', wat:'Wandelen op de Mookerheide', info:'Met Maia', p:20, voorstel:true},
+    {id:'di3', t:'Middag', wat:'Lunch in de stad', info:'Twee wijntjes en wat tipsy shopping', p:30, voorstel:true}
+  ], noot:'Een voorstel is een voorstel. U mag het met een glimlach afwijzen.'},
+  {nr:23, naam:'woensdag', kleur:'#4F8A55', titel:'Woensdag: uit eten', items:[
+    {id:'wo1', t:'17:45', wat:'Uit eten bij Merano', info:'Nijmegen. Jannah past op Cas.', p:40}
+  ], noot:'Overdag heeft de federatie niets gepland. Dat is met opzet.'}
+];
+const WENSEN = [
+  {id:'spa', wat:'Thuis-spa', info:'Bad, kaarsen en muziek'},
+  {id:'film', wat:'Filmavond', info:'Harry Potter 1 of The Hobbit 1', film:true},
+  {id:'berg', wat:'Wandelen in Berg en Dal', info:'Met Maia'},
+  {id:'bios', wat:'Middagbios', info:'Popcorn inbegrepen', alleen:1}
+];
+const BONUS = [
+  {id:'thee', wat:'Zet een theetje of koffie', p:10}, {id:'popcorn', wat:'Maak popcorn', p:15}, {id:'chocola', wat:'Pak chocola', p:10},
+  {id:'wijn', wat:'Schenk een wijntje in', p:15}, {id:'voet', wat:'Voetmassage (10 min)', p:50}, {id:'nek', wat:'Nekmassage (10 min)', p:50},
+  {id:'deken', wat:'Dekentje en kussen brengen', p:10}, {id:'kaars', wat:'Kaarsjes aan', p:10}, {id:'serie', wat:'Jij kiest de serie, ik zeur niet', p:20},
+  {id:'maia', wat:'Maia uitlaten, jij blijft liggen', p:30}, {id:'kus', wat:'Kusje of knuffel', p:5}
+];
+const WELKOM = 20;
+const QUOTES = [
+  ['Je kunt niet schenken uit een lege kan.','Gezegde'],
+  ['Bijna alles werkt weer als je de stekker er een paar minuten uithaalt. Jij ook.','Anne Lamott, schrijver (TED, 2017)'],
+  ['Voor mezelf zorgen is geen verwennerij. Het is zelfbehoud.','Audre Lorde, dichter (A Burst of Light, 1988)'],
+  ['Rust is geen luiheid.','John Lubbock, The Use of Life (1894)'],
+  ['Zet eerst uw eigen zuurstofmasker op, en help daarna anderen.','Elke veiligheidsinstructie in elk vliegtuig'],
+  ['Praat tegen jezelf zoals je praat tegen iemand van wie je houdt.','Brené Brown, onderzoeker'],
+  ['Het is meer dan genoeg.','De federatie, na zorgvuldig narekenen']
+];
+const TALKS = [
+  {id:'talk-anne', titel:'Twaalf waarheden over het leven', zin:'Anne Lamott vertelt wat ze leerde van het leven en het schrijven. Warm en grappig.', wie:'Anne Lamott · TED, 2017', url:'https://www.ted.com/talks/anne_lamott_12_truths_i_learned_from_life_and_writing'},
+  {id:'talk-brene', titel:'De kracht van kwetsbaarheid', zin:'Brené Brown over waarom je niet perfect hoeft te zijn om erbij te horen.', wie:'Brené Brown · TEDxHouston, 2010', url:'https://www.ted.com/talks/brene_brown_the_power_of_vulnerability'}
+];
+
+// ---------- tijd ----------
+const vandaag = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const dagDatum = i => new Date(2026, 11, 21 + i);
+const preview = () => opslag.get('preview', 0); // 0 = echt, 1..3 = doe alsof dag i open is
+const isOpen = i => preview() > i || vandaag() >= dagDatum(i);
+let gekozen = null;
+
+// ---------- staat ----------
+let staat = opslag.get('staat', {gedaan:{}, extra:0, verdiend:{}, uit:0});
+let mijn = opslag.get('mijn', []); // eigen aanvragen {id,wat,tijd,status}
+let db = null, dbSchrijf = true;
+
+function bewaar(){ opslag.set('staat', staat); opslag.set('mijn', mijn); }
+
+// ---------- views ----------
+function toon(v){ ['login','dossier','jeroen','verhaal'].forEach(n => $('#v-'+n).classList.toggle('verborgen', n !== v)); window.scrollTo(0,0); }
+function route(){
+  if (location.hash === '#jeroen'){ toon('jeroen'); renderJeroen(); return; }
+  if (!opslag.get('ok', false)) return toon('login');
+  if (location.hash.length > 1 && renderDetail(location.hash.slice(1))){ toon('verhaal'); return; }
+  toon('dossier'); renderDossier();
+  if (terugNaarPunten){ terugNaarPunten = false; $('#s-punten').scrollIntoView(); }
+}
+
+// ---------- login ----------
+$('#f-code').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = $('#code').value.replace(/\D/g, '');
+  const m = $('#m-code');
+  if (c === '070826' || c === '07082026'){
+    opslag.set('ok', true);
+    m.className = 'melding'; m.textContent = 'Identiteit bevestigd. Welkom, winnaar.';
+    setTimeout(route, 700);
+  } else {
+    m.className = 'melding fout';
+    m.textContent = c.length < 6 ? 'Een toegangscode heeft zes cijfers.' : 'Die code kent de federatie niet. Tip: lees hem als een datum.';
+  }
+});
+
+// ---------- dossier ----------
+const nu = () => { const p = preview(); return p ? new Date(2026, 11, 20 + p, 12, 0) : new Date(); };
+// Postvak: berichten verschijnen vanaf 'vanaf' (lokale tijd van Roos' telefoon)
+const POST = [
+  {id:'cadeau-21', soort:'cadeau', dag:'maandag 21 december', vanaf:new Date(2026,11,21,7,0)},
+  {id:'cadeau-22', soort:'cadeau', dag:'dinsdag 22 december', vanaf:new Date(2026,11,22,7,0)},
+  {id:'cadeau-23', soort:'cadeau', dag:'woensdag 23 december', vanaf:new Date(2026,11,23,7,0)}
+  // later: {id:'…', soort:'bericht', dag:'…', vanaf:…, kop:'…', tekst:'…'} of soort:'video' met src:'/_blob/…'
+];
+const zichtbarePost = () => POST.filter(m => nu() >= m.vanaf).reverse();
+let post = opslag.get('post', {gezien:{}, open:{}, gevraagd:{}});
+const bewaarPost = () => opslag.set('post', post);
+function renderBol(){
+  const n = zichtbarePost().filter(m => !post.gezien[m.id]).length;
+  $('#bol').classList.toggle('verborgen', !n); $('#bol').textContent = n;
+  $('#bus').setAttribute('aria-label', n ? `Postvak, ${n} nieuw` : 'Postvak');
+}
+const nep = t => t.replace(/\S/g, () => 'abcdefghijklmnoprstuvw'[Math.floor(Math.random()*22)]);
+function renderDossier(){
+  if (gekozen === null){
+    gekozen = 0;
+    for (let i = 2; i >= 0; i--) if (isOpen(i)) { gekozen = i; break; }
+  }
+  $('#dagen').innerHTML = DAGEN.map((d,i) => `<button class="dag" role="tab" style="background:${d.kleur};--k:${d.kleur}" aria-selected="${i===gekozen}" aria-controls="dagpaneel" data-dag="${i}"><span class="w">${d.naam}</span><span class="n">${d.nr}</span></button>`).join('');
+  renderPaneel();
+  const sal = saldo();
+  $('#saldo').textContent = sal;
+  $('#bonus').innerHTML = BONUS.map((b,i) => `<button class="tegel ${sal < b.p ? 'duur' : ''}" data-bonus="${i}" aria-label="${b.wat}, ${b.p} punten"><span class="rij1"><svg class="mini" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 15A12 12 0 0 1 27 15" fill="none" stroke="${KLEUR[i%6]}" stroke-width="5" stroke-linecap="round"/></svg><span class="prijs">${b.p} ★</span></span>${b.wat}</button>`).join('');
+  renderVerdien();
+  renderStatus(); renderBol();
+}
+function renderPaneel(){
+  const el = $('#dagpaneel'), i = gekozen, d = DAGEN[i], open = isOpen(i);
+  el.style.setProperty('--k', d.kleur);
+  el.className = 'paneel l' + i;
+  const T = t => open ? t : nep(t);
+  const vink = it => { const aan = !!staat.gedaan[it.id]; return `<button class="vink ${aan?'aan':''}" data-vink="${it.id}" aria-pressed="${aan}" aria-label="${it.wat}: ${aan?'gedaan':'afvinken'}">${aan?'✓':''}</button>`; };
+  const items = d.items.map(it => `<div class="kaart"><span class="stip" style="background:${d.kleur}"></span><div class="tx"><div class="t">${T(it.t)}</div><div class="wat">${T(it.wat)}${it.voorstel?'<span class="label">voorstel</span>':''}</div><div class="info">${T(it.info)}</div></div></div>`).join('');
+  let upg = '';
+  if (i < 2){
+    const lijst = WENSEN.filter(w => !w.alleen || w.alleen === i);
+    upg = `<div class="upg"><h3>Premium Upgrades</h3><p class="sub" style="margin-bottom:10px">Zin in iets? Tik het aan, dan regelt de federatie het.</p><div class="lijst">${lijst.map(w => {
+      const al = mijn.some(a => a.sleutel === 'wens-'+w.id+'-'+i);
+      return `<div class="wens"><div class="tx"><div style="font-weight:600">${T(w.wat)}</div><div style="font-size:14px;color:var(--zacht)">${T(w.info)}</div></div>${open?`<button class="klein ${al?'gevraagd':''}" data-wens="${w.id}">${al?'Gevraagd':'Dit wil ik'}</button>`:''}</div>`;
+    }).join('')}</div></div>`;
+  }
+  const inhoud = `<div class="lijst">${items}</div><p class="noot" style="margin-top:8px">${T(d.noot)}</p>${upg}`;
+  if (open){ el.innerHTML = inhoud; return; }
+  const nachten = Math.max(1, Math.round((dagDatum(i) - vandaag()) / 864e5));
+  el.innerHTML = `<div class="wazig" aria-hidden="true">${inhoud}</div><div class="slot"><div><span class="grt">${nachten}</span><span class="kop">${nachten===1?'nachtje':'nachtjes'} slapen</span><p class="sub" style="margin:6px 0 0">Strikt geheim tot ${d.naam} ${d.nr} december. Niet vragen aan de afzender. Hij weet van niks.</p></div></div>`;
+}
+function renderStatus(){
+  $('#s-status').classList.toggle('verborgen', !mijn.length);
+  const lbl = {nieuw:'Verstuurd', onderweg:'Jeroen komt eraan', gedaan:'Geleverd'};
+  $('#status').innerHTML = mijn.slice(-6).reverse().map(a => `<div class="st"><b>${esc(a.wat)}</b><span class="badge b-${esc(a.status)}">${lbl[a.status]||'Verstuurd'}</span></div>`).join('');
+}
+function renderMunten(){
+  const dag1 = DAGEN[0].items.every(it => staat.gedaan[it.id]);
+  const alles = DAGEN.every(d => d.items.every(it => staat.gedaan[it.id]));
+  const m = [['Ingecheckt',true],['Eerste extraatje',staat.extra>0],['Maandag compleet',dag1],['Trip compleet',alles]];
+  $('#munten').innerHTML = m.map(([n,ja]) => `<div class="munt ${ja?'ja':''}"><i>${ja?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2119" stroke-width="2.4" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>':''}</i>${n}</div>`).join('');
+}
+
+let toastT;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('zie'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('zie'), 2600); }
+
+$('#v-dossier').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.dag !== undefined){
+    const i = +b.dataset.dag;
+    gekozen = i; renderDossier();
+  } else if (b.dataset.vink){
+    const id = b.dataset.vink;
+    staat.gedaan[id] = !staat.gedaan[id];
+    if (staat.gedaan[id]) toast('Afgevinkt. Goed bezig met niksen.');
+    bewaar(); renderDossier();
+  } else if (b.dataset.bonus !== undefined){
+    const bn = BONUS[+b.dataset.bonus];
+    if (saldo() < bn.p) tekort(bn); else vraag(bn.wat, 'bonus-'+bn.id, false, bn.p);
+  } else if (b.dataset.wens){
+    const w = WENSEN.find(x => x.id === b.dataset.wens);
+    vraag(w.wat + (w.film ? '' : ' · ' + w.info) + ' (' + DAGEN[gekozen].naam + ')', 'wens-'+w.id+'-'+gekozen, w.film);
+  } else if (b.id === 'bus'){ openPost(); }
+  else if (b.id === 'pil'){ $('#s-punten').scrollIntoView({behavior:'smooth'}); }
+  else if (b.id === 'meer'){ toonN += 3; renderVerdien(); }
+  else if (b.dataset.item){ location.hash = b.dataset.item; }
+});
+
+// ---------- aanvraag-sheet ----------
+const sluier = $('#sluier'), sheet = $('#sheet');
+function sluit(){ sluier.classList.remove('open'); }
+sluier.addEventListener('click', e => { if (e.target === sluier) sluit(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sluit(); });
+
+function waLink(txt){ return `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`; }
+
+function vraag(wat, sleutel, film, kost){
+  let keuze = {film:'Harry Potter 1', avond:DAGEN[gekozen < 2 ? gekozen : 0].naam};
+  const teken = () => {
+    sheet.innerHTML = `<h2 id="sh-kop">${esc(wat)}</h2>
+    ${film ? `<p class="sub" style="margin:0">Welke film, en wanneer?</p>
+      <div class="keuzes">${['Harry Potter 1','The Hobbit 1'].map(f => `<button class="chip" data-f="${f}" aria-pressed="${keuze.film===f}">${f}</button>`).join('')}</div>
+      <div class="keuzes">${['maandag','dinsdag'].map(a => `<button class="chip" data-a="${a}" aria-pressed="${keuze.avond===a}">${a}avond</button>`).join('')}</div>`
+      : `<p class="sub" style="margin:0">De federatie geeft uw aanvraag direct door aan Jeroen.</p>`}
+    <button class="hoofd" id="sh-ok" type="button">${kost ? `Ja, graag · ${kost} punten` : 'Ja, graag'}</button>
+    <button class="link" id="sh-nee" type="button">Toch niet</button>`;
+  };
+  teken();
+  sheet.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.f){ keuze.film = b.dataset.f; teken(); }
+    else if (b.dataset.a){ keuze.avond = b.dataset.a; teken(); }
+    else if (b.id === 'sh-nee') sluit();
+    else if (b.id === 'sh-ok'){
+      b.disabled = true; b.textContent = 'Versturen…';
+      const tekst = film ? `Filmavond: ${keuze.film}, ${keuze.avond}avond` : wat;
+      if (kost){ if (saldo() < kost){ sluit(); return; } staat.uit = (staat.uit||0) + kost; bewaar(); }
+      await verstuur(tekst, sleutel);
+    }
+  };
+  sluier.classList.add('open');
+  setTimeout(() => $('#sh-ok')?.focus(), 50);
+}
+
+async function stuur(tekst, sleutel){
+  const a = {id:'a'+Date.now()+Math.random().toString(36).slice(2,7), wat:tekst, sleutel, tijd:Date.now(), status:'nieuw'};
+  let gedeeld = false;
+  if (db && dbSchrijf){
+    try { await db.collection('aanvragen').doc(a.id).set(a); gedeeld = true; }
+    catch(err){ if (err && err.code === 'invalid_argument') dbSchrijf = false; }
+  }
+  mijn.push(a); staat.extra++; bewaar(); renderDossier();
+  return gedeeld;
+}
+async function verstuur(tekst, sleutel){
+  const gedeeld = await stuur(tekst, sleutel);
+  const app = waLink(`FACK-aanvraag van Roos: ${tekst}`);
+  sheet.innerHTML = `<h2 id="sh-kop">Bijna geregeld</h2>
+    <p>Tik hieronder en verstuur het appje dat klaarstaat. Dan weet Jeroen het meteen. Hulp vragen is ook een vaardigheid.</p>
+    <a class="hoofd" href="${app}" target="_blank" rel="noopener">Stuur appje naar Jeroen</a>
+    <button class="link" id="sh-klaar" type="button">Sluiten</button>`;
+  sheet.onclick = e => { if (e.target.id === 'sh-klaar') sluit(); };
+}
+
+// ---------- postvak ----------
+const PAKJE = `<svg class="pakje" viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="54" width="76" height="56" rx="6" fill="#C2412D"/><rect x="54" y="54" width="12" height="56" fill="#EBB940"/><g class="deksel"><rect x="16" y="40" width="88" height="18" rx="5" fill="#A8361F"/><rect x="54" y="40" width="12" height="18" fill="#EBB940"/></g><g class="strik"><path d="M60 40c-6-14-24-16-22-4 2 8 16 6 22 4zM60 40c6-14 24-16 22-4-2 8-16 6-22 4z" fill="#EBB940" stroke="#C99A26" stroke-width="2"/><circle cx="60" cy="40" r="5" fill="#C99A26"/></g></svg>`;
+function confetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('div'); c.className = 'confetti';
+  c.innerHTML = Array.from({length:70}, () => `<i style="left:${Math.random()*100}vw;top:${-10-Math.random()*30}px;background:${KLEUR[Math.floor(Math.random()*6)]};--dx:${(Math.random()-.5)*160}px;animation-delay:${Math.random()*.4}s"></i>`).join('');
+  document.body.appendChild(c); setTimeout(() => c.remove(), 2400);
+}
+function renderPost(){
+  const lijst = zichtbarePost();
+  const kaart = m => {
+    const nieuw = !post.gezien[m.id] ? ' nieuw' : '';
+    if (m.soort === 'cadeau'){
+      let body;
+      if (!post.open[m.id]) body = `${PAKJE}<button class="hoofd" data-uitpak="${m.id}">Uitpakken</button>`;
+      else if (!post.gevraagd[m.id]) body = `${PAKJE.replace('class="pakje"','class="pakje open"')}<p>Het is een echt cadeautje, dus het moet nog even gebracht worden.</p><button class="hoofd" data-cadeau="${m.id}">Ik wil mijn cadeautje nu!</button>`;
+      else body = `${PAKJE.replace('class="pakje"','class="pakje open"')}<p>Stuur Jeroen dit appje, dan komt hij eraan met uw cadeautje.</p><a class="hoofd" href="${waLink('FACK: Roos wil haar cadeautje van ' + m.dag + ' nu!')}" target="_blank" rel="noopener">Stuur appje naar Jeroen</a>`;
+      return `<div class="brief${nieuw}"><div class="wanneer">${m.dag}</div><h3>Er staat een cadeautje voor u klaar</h3>${body}</div>`;
+    }
+    if (m.soort === 'video') return `<div class="brief${nieuw}"><div class="wanneer">${m.dag}</div><h3>${esc(m.kop||'Dienstmededeling')}</h3><video controls playsinline preload="metadata" src="${m.src}" style="width:100%;border-radius:12px"></video>${m.tekst?`<p>${esc(m.tekst)}</p>`:''}</div>`;
+    return `<div class="brief${nieuw}"><div class="wanneer">${m.dag}</div><h3>${esc(m.kop||'Bericht')}</h3><p>${esc(m.tekst||'')}</p></div>`;
+  };
+  sheet.innerHTML = `<div class="shkop"><h2 id="sh-kop">Postvak</h2><button class="kruis" id="sh-klaar" type="button" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2119" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="post">${lijst.length ? lijst.map(kaart).join('') : '<p class="noot">Nog geen post. De federatie houdt u op de hoogte.</p>'}</div>`;
+}
+function openPost(){
+  renderPost();
+  zichtbarePost().forEach(m => post.gezien[m.id] = true); bewaarPost(); renderBol();
+  sheet.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'sh-klaar' || b.closest('#sh-klaar')) return sluit();
+    if (b.dataset.uitpak){
+      b.disabled = true; const svg = b.previousElementSibling; svg && svg.classList.add('open'); confetti();
+      setTimeout(() => { post.open[b.dataset.uitpak] = true; bewaarPost(); renderPost(); }, 800);
+    } else if (b.dataset.cadeau){
+      const id = b.dataset.cadeau; if (post.gevraagd[id]) return;
+      b.disabled = true; b.textContent = 'Versturen…';
+      const m = POST.find(x => x.id === id);
+      post.gevraagd[id] = true; bewaarPost();
+      const gedeeld = await stuur('Cadeautje van ' + m.dag + ' brengen', 'cadeau-' + id);
+      renderPost();
+
+    }
+  };
+  sluier.classList.add('open');
+}
+setInterval(() => { if (!$('#v-dossier').classList.contains('verborgen')) renderBol(); }, 60000);
+
+// ---------- verhalen ----------
+const VERHALEN = [
+  {id:'verhaal-lies', titel:'Vier maanden mama van vier', zin:'Lies De Smet blikt eerlijk terug op vier maanden met haar jongste: moe, emotioneel en tegelijk heel gelukkig.',
+   auteur:'Lies De Smet', waar:'Liesellove', datum:'23 januari 2019', url:'https://www.liesellove.be/vier-maanden-mama-van-vier/',
+   tekst:['Vier maanden na de geboorte van haar vierde kind schrijft Lies De Smet op hoe het echt gaat. Ze houdt zielsveel van haar kinderen en heeft nergens spijt van, maar de aanpassing valt zwaarder dan ze had gedacht: vermoeidheid, een kort lontje en schuldgevoel.','Ze zoekt naar evenwicht tussen alles wat moet en alles wat ze wil, en naar de mildheid om zichzelf niet te hard te veroordelen.'],
+   citaten:[['Alle emoties maal 10, slaapgebrek maal 100 en tegelijkertijd ook geluk maal 1000.'],['Ik doe mijn ogen open en terug toe en daartussen speelt het leven zich af.']]},
+  {id:'verhaal-megan', titel:'What I Wasn’t Prepared for at Four Months Postpartum', zin:'Iedereen dacht dat ze het goed deed. Pas rond vier maanden na haar tweeling merkte ze hoe zwaar het was.',
+   auteur:'Megan Eldredge', waar:'Step by Step Parenting (Substack)', datum:'23 juni 2026', url:'https://stepbystepparenting.substack.com/p/what-i-wasnt-prepared-for-at-four',
+   tekst:['Megan Eldredge kreeg een tweeling. In de eerste weken was er hulp, eten en aandacht. Toen het leven weer gewoon leek, viel die steun weg, en iedereen ging ervan uit dat het goed ging.','Rond vier maanden kwam het alsnog: hersenmist, moeite met praten en onzekerheden waarvan ze weet dat ze hormonaal zijn, maar die toch blijven hangen. Ze kiest ervoor om weer kleine dingen voor zichzelf te doen, zoals wandelen, bakken en schrijven, en haar herstel de tijd te geven.'],
+   citaten:[['Postpartum is a roller coaster that nothing can fully prepare you for.','Na de bevalling zit je in een achtbaan waar niets je helemaal op kan voorbereiden.'],['I struggle to form sentences like I used to.','Ik heb moeite om zinnen te maken zoals vroeger.']]},
+  {id:'verhaal-jeanette', titel:'We Ride at Dawn', zin:'Een warm, bijna poëtisch stuk over nachten vol wiegen, met de 4-maandenregressie als kantelpunt.',
+   auteur:'Jeanette Rumsby', waar:'Substack', datum:'18 augustus 2026', url:'https://foodloveexercise.substack.com/p/we-ride-at-dawn',
+   tekst:['Jeanette Rumsby schrijft over slaap, of eigenlijk over het gebrek eraan, bij haar kinderen. Pasgeborenen slapen nog redelijk makkelijk, ontdekte ze. Daarna wordt het pas echt lastig.','Ze probeerde allerlei methodes en koos er uiteindelijk voor om te vertrouwen dat elke fase tijdelijk is. Moe, maar met het weten dat het weer verandert.'],
+   citaten:[['Every night we do a dance: to the crib, to the bed, to the rocking chair, in three, like a waltz.','Elke nacht dansen we: naar het ledikant, naar het bed, naar de schommelstoel, in drieën, als een wals.'],['to have a baby is to be always in the temporary.','Een baby hebben is altijd in het tijdelijke leven.'],['We are in a permanent state of jet lag.','We zitten in een permanente jetlag.']]},
+  {id:'verhaal-asia', titel:'When life feels graceless', zin:'Weken op vier uur slaap, en toch om twee uur ’s nachts een moment van genade.',
+   auteur:'Asia Suler', waar:'Mothering Depth (Substack)', datum:'11 augustus 2024', url:'https://asiasuler.substack.com/p/when-life-feels-graceless',
+   tekst:['Asia Suler belandt met haar dochter in een nieuwe slaapregressie en slaapt wekenlang zo’n vier uur per nacht. Ze besluit niet langer te vechten, maar zich over te geven.','Ze zoekt de kleine dingen om dankbaar voor te zijn, zoals een avond afhaaleten en lieve vrienden. En juist als ze ophoudt met vechten, komt er onverwacht genade. Haar dochter is hier al een peuter, maar het gevoel is hetzelfde.'],
+   citaten:[['acceptance leads to gratitude, and gratitude leads to grace.','Aanvaarding leidt tot dankbaarheid, en dankbaarheid leidt tot genade.']]},
+  {id:'verhaal-annelise', titel:'Four months postpartum', zin:'Een kort gedicht over verlangen naar net genoeg afstand om je eigen leven te kunnen lezen.',
+   auteur:'Annelise Jolley', waar:'Substack', datum:'21 november 2024', url:'https://annelisejolley.substack.com/p/four-months-postpartum', soort:'Gedicht',
+   tekst:['Vier maanden na de bevalling verlangt Annelise Jolley naar een plekje voor zichzelf: een vergeten studiehoekje in de bibliotheek, waar geen kleine handjes bij kunnen.','Van daaruit zou ze haar gewone dagen kunnen lezen als iets kostbaars, ook alles wat even instortte.'],
+   citaten:[['What I want is enough\ndistance to read\nmy own life.','Wat ik wil, is genoeg afstand om mijn eigen leven te lezen.'],['a forgotten carrel in the library’s corner where no small hands can reach me','een vergeten studiehokje in een hoek van de bibliotheek, waar geen kleine handjes bij me kunnen']]}
+];
+/*VOL*/const VOL = {"verhaal-annelise": ["What I want is enough\ndistance to read\nmy own life.", "Everything pressed too close,\nthe words blurring with\nproximity, eyes aching\nin the work of translation.", "Give me green pastures,\nquiet waters, a night away.\nAn arm outstretched enough to read\nthese days and interpret\nthem rightly.", "And by rightly I don’t mean\ncorrectly. Just this: space\nto study the occasional day\nas sacred text. A forgotten carrel\nin the library’s corner\nwhere no small hands can reach me.\nOne dusty hour, air filigreed gold\naround my head.", "Given the chance,\nI might parse from these pages\nprophecy and calling\ndeath and rebirth\na record of collapse\nand what came after."], "verhaal-jeanette": ["When, after giving birth, you find yourself out in the wild again - wandering the aisles of a grocery store, huddling in the shade of a slide at a playground, creeping around a department store in search of elastic waistbands - you are bound to encounter that most terrifying creature, the Woman Who Does Not Know You But Thinks She Knows You Because You Have an Infant and She Knows About Infants. She may smile, she may wave, she may even dare to touch (you realize too late that you should have brought your bear spray), but almost inevitably she will say something along the lines of, “Well, how does he sleep?!” (And it is to be noted here that all “shes” will be “hes” and all “hes” “shes” regardless of what color socks or bow or bonnet or football jersey your precious bebé is wearing.)", "This question is loaded. I speak not for the masses here, but for myself (please leave me in peace, internet hive mind). I recall one particular conversation while leaning over a mountain of frosty and headless turkeys in a Trader Joe’s meat fridge, telling a nice but decrepit little woman about how my two-month-old slept 11-hour stretches at night (this is true), to her utter shock and awe. “No wonder you look so good!” she complimented me, clearly wondering if it would be appropriate for her to deploy a few “just wait untils,” and I felt very accomplished, like I had cracked the code of infant sleep by simply putting my child to bed at the end of the day.", "A few days later, all hell broke loose.", "But before I dive too deep into Dante’s concentric circles of put-down-pick-up, self-soothe, feed-to-sleep, and wake windows, I want to say something perhaps a little controversial. Newborns sleep well. Newborns are innately sleepy. They are uninterested in the goings-on of the world, don’t have any stocks to watch or gardens to water or horses to bet on. They don’t really have much to wake up for other than food, so they (in most non-colicky cases) tend to just go to sleep. Sometimes they even stay asleep for a few hours at a time. The same cannot be said of regular ol’ babies.", "I don’t want to get too scientific here, mainly because I don’t know the science of any of this and I’m not going to bother looking it up, but in my mind a newborn is a newborn until around three or four months old, and then they are just a baby (one exception must be made for my firstborn, who turns four years old in August but who is, as far as I’m concerned, still a newborn). Many parents speak with horror of the four-month sleep regression, known in some circles as ’Nam. For many families, this “regression” marks a shift from the days of somewhat predictable but still not great sleep to a nightmare that starts around 7 p.m. and ends around 5 a.m. and is pretty much non-stop jump scares. Basically, the kid stops sleeping.", "When my son hit his four-month regression, I recall sitting up in bed with him for full nights, trying not to fall asleep out of fear of cosleeping. In the U.S., bedsharing with a baby is vilified. Though it is a normal practice in so many other parts of the world, American doctors have actively discouraged any form of cosleeping because of the risks it can pose to the infant, totally failing to educate parents on how to safely do the thing that, at some point, they will absolutely do.", "So I sat there all night.", "After a few days of this, a kind but nosy barista asked me to give a name for a drink order, and I looked at her incredulously, taking altogether way too long to come up with my own name. Did I have a name? Was I not just a repository of milk and comfort for this mewling and puking thing? We started cosleeping that night.", "While our pediatrician failed to educate us on proper cosleeping technique (I think she just told an anecdote about being an overnight on-call doctor and getting phone calls about bonked heads), there was no shortage of moms in my community who provided information. I quickly learned about the Safe Sleep Seven, a well-researched method for sharing a sleep space with a baby, and immediately implemented it. Soon, my son slept. I felt thoughts return to my brain, blood course in my veins. Hell, I had a name again! It was all really like a Disney movie for about six months.", "The thing about bedsharing with a baby is that they take up more space than really makes sense when considering the laws of physics, geometry, and parasitology. My roly-poly baby, barely surpassing the length of two subway sandwiches stacked end to end, could starfish his little limbs and reach all four corners of our queen-sized bed at the same time. He could with one finger tickle the bottom of my feet while simultaneously roundhouse kicking my husband between the shoulder blades. He could perform acrobatic achievements rarely seen outside of an Olympic gymnast’s floor routine. “Was that a roundoff?” I grumble to my husband at 2:30 a.m. “I think it was a Yurchenko vault,” he replies beneath the gale of his CPAP machine. All this to say that around the time my son became a proficient crawler, we started drawing up an eviction notice.", "Into the arms of the internet I went, sifting through newsletters and Reddit threads and webpages, one minute reading about a family who bedshares with all four of their children at once with nary a squirm, let alone a kick to the nuts, the next advocating for Full Extinction Ferberizing because heaven knows if your baby doesn’t soothe itself to sleep now, it certainly won’t do it when it’s 14, and then if you want to go out to a movie past 7 p.m., well, you can’t. Ultimately, after reading too much about too many oddly named techniques that either defied common sense or just put a label on it, we let my son cry it out for three nights, and after that he slept pretty well for about a year.", "And then, suddenly, he didn’t anymore. In the words of another famous war veteran who witnessed similarly harrowing crises, “So it goes.” We didn’t make him cry himself to sleep again; I hated it the first time and swore I wouldn’t do it again. We laid next to the crib, rubbed his hand or back or head, sang little songs, counted to 200 in soft voices. Eventually he fell asleep. Usually he woke up again within a few hours, and we would pat him on the bum until he felt safe and sleepy again. Most nights he would end up back in bed with us again, but this time it was different - he was less like a parched animal searching for water in a desert and more like a log. I enjoyed the cuddles; he was suddenly so, so grown.", "Not long after that, I had my daughter. My in-laws gave me a bassinet that attached to the side of the bed, and I enjoyed blissful nights of nursing and cooing and inhaling milky baby breath without having to get out of bed. When she outgrew it, we brought her into the bed with us and cuddle-curled for a few months, marveling at how well she slept, how different it was this time. Women in the grocery store gaped as I described my restful nights over a box of frozen fish sticks. It didn’t last very long.", "Now she is a little over one and has, like her brother before her, been evicted. Every night we do a dance: to the crib, to the bed, to the rocking chair, in three, like a waltz. It doesn’t do any good; the girl won’t sleep. I am resisting proper sleep training - it left a bad taste in my mouth after going through it with my son - and I refuse to fall back into the viper pit of internet advice. I am a bit more seasoned as a mother now, and my experience has taught me one thing: to have a baby is to be always in the temporary.", "Every day my husband and I speak to each other of new phases, as if our children are little moons engaged in extraworldly dances. Some nights I sit by the crib humming and shushing until she quietens; others, my husband holds her in a rocking chair until the sun peeks through the blinds. We are exhausted and draining Costco’s inventory of Celsius. We joke fondly about how nice it would be to lie in a hospital bed and receive an IV. We are in a permanent state of jet lag. We speak of how something has to change, knowing with certainty that, regardless of our actions, it will."], "verhaal-lies": ["Vier maanden Estelle, vier maanden de tijd om te wennen aan het drukke leven binnen een groot gezin. Zeggen dat ik nog in moederschapsrust ben, wordt steeds gekker onthaald. Maar ja ik ben het nog steeds, weliswaar omdat ik er zelf voor kies. Wel met hier en daar een opdracht. Maar ik neem toch nog steeds veel tijd voor dat nieuwe leventje: Estelle.", "Nummertje vier dat is alles vier keer zo snel en het ging al bij nummertje één zo snel. Vaak denk ik, doe maar, groei maar snel want halleluja, dit is pittig. Maar even vaak denk ik: stop, waar is mijn baby, stop, nu! Een rollercoaster van jewelste, dat vat het een beetje samen.", "Wetende dat ik fan ben van rollercoasters zou misschien doen vermoeden dat ik dit vlotjes aan kan. Was het maar met een kriebel in de buik en een extra adrenaline stoot dat ik er vanaf was. Want, ik moet eerlijk zijn, ik puf, ik zweet, ik zie af. Begrijp me vooral niet verkeerd. Ik zie mijn kinderen zielsgraag. Geen enkel exemplaar zou ik nog kunnen missen en er is absoluut geen spijt dat er hier vier koters in huis rond lopen.", "Maar dat betekent daarom niet dat ik niet worstel met het aanpassen naar een leven als mama van vier. Tot daarvoor gingen de aanpassingen aan de gezinsverandering best vlotjes. Ik had daar deze keer ook op gerekend en dat was misschien mijn fout. Want ****, het lijkt alsof het werk vertienvoudigd is. Net zoals de decibels in mijn huis. Wat helaas niet vertienvoudigd is, zijn het aantal uren in een dag. Ik doe mijn ogen open en terug toe en daartussen speelt het leven zich af. Razendsnel, als een gek.", "En zo loop ik dezer dagen dan ook rond. Als een gek, proberend alle balletjes in de lucht te houden. De krop in de keel, elke dag opnieuw. Het schuldgevoel omdat ik als moeder echt wel beter kan. Het proberen vinden van een evenwicht. Dat laatste lijkt trouwens onvindbaar te zijn. Evenwicht heeft zich goed verstopt.", "Ik verteer de overgang niet heel erg goed, wel net goed genoeg. Water aan mijn lippen maar net niet verzuipen. Alle emoties maal 10, slaapgebrek maal 100 en tegelijkertijd ook geluk maal 1000. Bizar, bijzonder en niet te begrijpen. Het komt wel weer goed, daar vertrouw ik op.", "Tijd geven en tijd nemen zijn daarin bepalende factoren. Mijn eigen hoofd is echter spelbreker, zoals altijd. Want het wil teveel, zoals altijd. Ik leer het nooit, ook nu niet denk ik. Want alles wat ik wil zijn probeer ik in die 24 uren te proppen. Ik ben het echter mijn kinderen verschuldigd de beste moeder, de beste versie van mezelf te zijn. Voor hen, omdat zij dat verdienen. Niet tevreden moeten zijn met minder. En neen, ik ben niet te streng voor mezelf. Dat betekent ook niet dat mama geen slechte dag mag hebben. Maar mijn eigen beslommeringen in mijn hoofd, die moet ik gewoon soms even uitschakelen. Voor hen, omwille van hen.", "Dit is geen noodkreet of een schreeuw om hulp. Dit is wat ik voel en verklaart waarom ik hier en daar al eens net dat tikkeltje teveel emotie toon. Waarom ik zonder nadenken dingen zeg en doe. Een laagje vermoeidheid zit over me heen en dat zorgt dat tellen tot 10 vaak niet lukt. Maar ondanks het tijdsgebrek, het slaapgebrek, de zorgen, het huishouden, het runnen van van alles en nog wat ben ik gelukkig. Met een lach en een traan maar wel gelukkig. En als het wel al iets is dan is het misschien wel dit: be gentle! Niet alleen tegen mij, maar tegen iedereen die je op je pad tegenkomt. Hoe anders hij/zij ook moge zijn… Want je kent nooit iemands verhaal volledig.", "Bij deze ook een dikke merci aan allen die me in de afgelopen maanden op de één of andere manier gesteund hebben. Offline maar ook online. It means the world to me!"], "verhaal-megan": ["This past week at church, someone asked me how I was doing, and for the first time since giving birth to my twins back in February, I answered, “Well, I was doing great.”", "After weeks of just smiling and nodding whenever someone told me how great I was doing and how they had no idea how I was managing it all, it felt nice to freely admit to someone that I’m actually… not okay.", "I went back to school. I went back to work. Life moved on, because it had to. But then, everyone else moved on, too.", "The meal train left the station for the last time. No one was volunteering to come help me clean my house anymore. The texts checking in on the babies became less frequent, and the texts checking in on me, even less so.", "None of this was the result of any maliciousness or malintent — I just appeared to be handling things okay, so everyone took that at face value and assumed that I was doing okay, too. I can’t blame anyone for falling for the facade, because even I fell for it. I, too, assumed that I was doing okay.", "But once the casseroles stopped showing up on our doorstep, once the weekend help turned into my own to-do list, once seeing me at work or school became less of a shock to others and simply another Tuesday, something inside me shifted. The “I can do it all!” persona lost its sparkle, and my “I’m totally fine” mask began to slip.", "I was prepared for baby blues and postpartum depression. My OB had even warned me that my mental health could potentially be far worse than normal postpartum depression, thanks to the double dose of hormones in my body as a result of twin pregnancy. I was prepared.", "What I wasn’t prepared for is everything that I’m experiencing now, four months in.", "I skipped out of my six-week appointment happy as clam, thinking that the depression screening was a one-time quiz I had passed with flying colors. I am a seasoned (ish) mom. I should have known better than to think the postpartum period ended at only six weeks. Yet somehow, I still felt completely blindsided when I made it to weeks nine, ten, and eleven, and suddenly life felt hard.", "It’s hard to articulate exactly what it is that feels harder now at four months than it did back at only one month. I guess a good place to begin is that for starters, my brain feels like this most days:", "Mashed potatoes. Mush. Slop.", "I struggle to form sentences like I used to. Recalling facts and details feel like an Olympic sport. I have a hard time articulating myself like I could even a few weeks ago. Whether it’s at school or writing on here, I find myself increasingly frustrated at how what once was simple, is now a struggle. My ability to write and communicate well has always felt central to my identity, so to have that change in any well feels like a mini identity-crisis of sorts.", "On the one hand, it makes sense that my brain is having to work harder at law school and at work. Postpartum brain fog is a real phenomenon, after all. It might take me longer to get things done, and it might take a little bit more mental effort, but things are still getting done.", "When it comes to socializing though? Different story entirely.", "Most days, I wake up, pump, take care of kids, go to work, come home, and then after the kids go to bed, I study. I see the same people every day, and the interactions are all predictable and usually task orientated. At work, I’m given an assignment and then left alone to complete it. At home, I juggle chores and watching the kids with relative ease. I mostly keep to myself unless someone needs me, and since I’m conversing with people under the age of eight, I don’t notice anything wrong.", "But social interactions are different. Every time I go to class, or go out with friends, I realize that it almost feels like I don’t know how to talk to adults anymore, especially adults that aren’t parents. I am one of the only friends in any of my circles to have any kids, much less five. I have a hard time turning off my “mom brain” and simply being present with my friends, engaging in conversations about work and school and hobbies. I end up mostly listening, rather than participating, because it’s as if my brain can’t move fast enough to even come up with what to say.", "I am sure that the postpartum brain fog is contributing to the arguably more damaging issue I’m dealing with postpartum, which is my newly-acquired raging insecurity about everything.", "I worry that my friends hate me. That my older kids resent me. That my husband is secretly mad at me. That too much of my hair is falling out, and that my postpartum acne is even more noticeable to everyone else than it is to me. If someone takes longer than a few minutes to respond to a text, I assume that I’ve somehow upset them. I worry that everything I say and write will be taken the wrong way.", "I could go on forever. I know the thoughts are completely baseless. I know that everything I am feeling right now is the result of all of the hormonal changes my body is going through right now, not to mention the sheer exhaustion that probably isn’t helping.", "Despite knowing all of this, it’s hard to believe it. It’s hard to quiet what I’ve deemed the “postpartum part of my brain” that some days threatens to run wild. It takes a lot of conscious effort, every day, to sort through my thoughts with a fine-tooth comb and figure out what I actually think. Learning to do this has been key to me protecting my peace these past few weeks.", "Overall, I’d rate the first seven weeks of being postpartum with twins a 3/10, but I’d rate weeks seven up until now a 6/10. Not impossible, but definitely harder than I expected. Difficult enough to catch me off guard.", "These next few months, my main goals are to continue to find ways to fill my own cup, in addition to taking care of everyone else. I am sad that I cannot run like I would like to without affecting my milk supply (a story for another post), but I can still enjoy shorter runs, long walks, writing, baking, and hiking. Sometimes it’s hard to imagine how I will ever feel “normal” again, but focusing on all of the things in life I can still enjoy will help keep me distracted from the things that still aren’t how I would like them to be.", "Postpartum is a roller coaster that nothing can fully prepare you for. You can do all the research you want beforehand, but nothing compares to actually living it. And once you’re there, all you can do is take things one day at a time."]};/*EINDVOL*/
+const PIJL = '<svg class="pijl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F5F94" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+// ---------- punten ----------
+const PUNTEN = {verhaal:15, quote:5, talk:15, foto:2};
+const FOTOS = 24;
+const saldo = () => WELKOM + Object.values(staat.verdiend || {}).reduce((a,b) => a + b, 0) - (staat.uit || 0);
+function verdien(id, p, wat){
+  staat.verdiend = staat.verdiend || {};
+  if (staat.verdiend[id]) return false;
+  staat.verdiend[id] = p; bewaar(); toast(`+${p} punten voor ${wat}`); return true;
+}
+function items(){
+  const v = VERHALEN.map(x => ({id:x.id, soort:'verhaal', titel:x.titel, zin:x.zin, door:(x.soort ? x.soort + ' van ' : 'Verhaal van ') + x.auteur}));
+  const q = QUOTES.map((x,i) => ({id:'quote-'+(i+1), soort:'quote', titel:x[0], zin:'', door:'Quote · ' + x[1]}));
+  const t = TALKS.map(x => ({id:x.id, soort:'talk', titel:x.titel, zin:x.zin, door:'Om te kijken · ' + x.wie}));
+  const uit = []; const n = Math.max(v.length, q.length, t.length);
+  for (let i = 0; i < n; i++){ if (v[i]) uit.push(v[i]); if (q[i]) uit.push(q[i]); if (t[i]) uit.push(t[i]); }
+  uit.forEach(x => x.p = PUNTEN[x.soort]);
+  uit.unshift({id:'album', soort:'album', titel:'Fotoalbum', zin:'Foto’s van ons om even terug te kijken. Elke foto die u bekijkt, levert 2 punten op.', door:FOTOS + ' foto’s', p:FOTOS*PUNTEN.foto});
+  return uit;
+}
+let toonN = 3;
+function renderVerdien(){
+  const vd = Object.assign({}, staat.verdiend || {});
+  const gezien = fotosGezien(); vd.album = gezien === FOTOS ? 1 : 0;
+  const alle = items().sort((a,b) => (!!vd[a.id]) - (!!vd[b.id]));
+  $('#verdien').innerHTML = alle.slice(0, toonN).map((x,i) => `<button class="vh ${vd[x.id]?'klaar':''}" data-item="${x.id}"><span class="stip" style="background:${KLEUR[i%6]};margin-top:5px"></span><span class="tx"><span class="kop">${x.titel}</span>${x.zin?`<span class="zin">${x.zin}</span>`:''}<span class="door">${x.door}</span></span><span class="ptn ${vd[x.id]?'af':''}">${vd[x.id]?'✓':'+'+(x.soort==='album' ? (FOTOS-gezien)*PUNTEN.foto : x.p)}</span></button>`).join('');
+  $('#meer').classList.toggle('verborgen', toonN >= alle.length);
+}
+const fotosGezien = () => { let n = 0; for (let i = 1; i <= FOTOS; i++) if ((staat.verdiend||{})['foto-'+i]) n++; return n; };
+let fotoObs = null;
+function renderAlbum(){
+  const nr = i => String(i).padStart(2,'0');
+  $('#verhaal').innerHTML = `<h1>Fotoalbum</h1><p class="bron" id="al-tel"></p>
+  <div class="album" id="album">${Array.from({length:FOTOS}, (_,i) => `<figure class="dia" data-f="${i+1}"><img src="fotos/foto${nr(i+1)}.jpg" alt="Foto ${i+1} van ${FOTOS}" loading="${i<2?'eager':'lazy'}"></figure>`).join('')}</div>
+  <div class="al-nav"><button class="klein" id="al-vorig" type="button" aria-label="Vorige foto">Vorige</button><span id="al-nr"></span><button class="klein" id="al-volg" type="button" aria-label="Volgende foto">Volgende</button></div>`;
+  const tel = () => { const g = fotosGezien(); $('#al-tel').textContent = g === FOTOS ? 'Alles gezien ✓ U kreeg ' + FOTOS*PUNTEN.foto + ' punten.' : `${g} van ${FOTOS} bekeken · +${PUNTEN.foto} punten per nieuwe foto`; };
+  tel();
+  const al = $('#album'); let huidig = 1;
+  if (fotoObs) fotoObs.disconnect();
+  fotoObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    huidig = +e.target.dataset.f; $('#al-nr').textContent = huidig + ' / ' + FOTOS;
+    const id = 'foto-' + huidig; staat.verdiend = staat.verdiend || {};
+    if (!staat.verdiend[id]){ staat.verdiend[id] = PUNTEN.foto; bewaar(); toast('+' + PUNTEN.foto + ' punten'); tel(); }
+  }), {root: al, threshold: .6});
+  al.querySelectorAll('.dia').forEach(d => fotoObs.observe(d));
+  const ga = n => { const d = al.querySelector(`[data-f="${Math.min(FOTOS, Math.max(1, n))}"]`); if (d) al.scrollTo({left: d.offsetLeft - al.offsetLeft, behavior:'smooth'}); };
+  $('#al-vorig').onclick = () => ga(huidig - 1); $('#al-volg').onclick = () => ga(huidig + 1);
+  al.onkeydown = e => { if (e.key === 'ArrowRight') ga(huidig + 1); if (e.key === 'ArrowLeft') ga(huidig - 1); };
+  al.tabIndex = 0;
+}
+function renderDetail(id){
+  if (id === 'album'){ renderAlbum(); return true; }
+  const vd = staat.verdiend || {};
+  const vi = VERHALEN.findIndex(v => v.id === id);
+  if (vi >= 0){
+    const v = VERHALEN[vi], k = KLEUR[vi%6];
+    const knop = vd[id] ? `<p class="noot uit">Gelezen ✓ U kreeg hier ${vd[id]} punten voor.</p>` : `<button class="hoofd uit" id="uitgelezen" type="button">Uitgelezen · +${PUNTEN.verhaal} punten</button>`;
+    $('#verhaal').innerHTML = `<h1>${v.titel}</h1><p class="bron">${v.soort ? v.soort + ' · ' : ''}${v.auteur} · ${v.waar} · ${v.datum}</p>
+    ${VOL[v.id] ? `<div class="lees vol">${VOL[v.id].map(p => `<p>${esc(p)}</p>`).join('')}</div>${knop}
+    <div class="credits"><p><b>Geschreven door ${v.auteur}.</b> Verschenen op ${v.waar}, ${v.datum}. Hier geplaatst met toestemming van de schrijver.</p>
+    <a class="link" style="padding-left:0;text-align:left" href="${v.url}" target="_blank" rel="noopener">Bekijk het origineel</a></div>` : `
+    <div class="lees">${v.tekst.map(p => `<p>${p}</p>`).join('')}</div>
+    ${v.citaten.map(([o,nl]) => `<blockquote class="cit"><span class="aanh" style="color:${k}" aria-hidden="true">“</span><q>${o}</q>${nl ? `<span class="nl">${nl}</span>` : ''}<span class="nl" style="font-weight:600;color:var(--ink)">${v.auteur}</span></blockquote>`).join('')}
+    ${knop}
+    <div class="credits"><p><b>Geschreven door ${v.auteur}.</b> Verschenen op ${v.waar}, ${v.datum}. Hierboven staat een korte samenvatting; het hele ${v.soort ? 'gedicht' : 'verhaal'} lees je bij de schrijver zelf.</p>
+    <a class="hoofd" href="${v.url}" target="_blank" rel="noopener">Lees het hele ${v.soort ? 'gedicht' : 'verhaal'}</a></div>`}`;
+    const u = $('#uitgelezen'); if (u) u.onclick = () => { verdien(id, PUNTEN.verhaal, 'het lezen'); renderDetail(id); };
+    return true;
+  }
+  const qm = /^quote-(\d+)$/.exec(id);
+  if (qm && QUOTES[+qm[1]-1]){
+    const [t, w] = QUOTES[+qm[1]-1];
+    $('#verhaal').innerHTML = `<div class="groot"><q>“${t}”</q><p class="wie">${w}</p></div><p class="noot uit">Even laten landen. ${vd[id] ? 'U kreeg hier al punten voor ✓' : `Daar krijgt u ${PUNTEN.quote} punten voor.`}</p>`;
+    verdien(id, PUNTEN.quote, 'deze quote');
+    return true;
+  }
+  const tk = TALKS.find(x => x.id === id);
+  if (tk){
+    $('#verhaal').innerHTML = `<h1>${tk.titel}</h1><p class="bron">${tk.wie}</p><div class="lees"><p>${tk.zin}</p><p>De talk opent op de site van TED. Kijk hem in alle rust, liefst met thee.</p></div>
+    <a class="hoofd uit" id="kijktalk" href="${tk.url}" target="_blank" rel="noopener">${vd[id] ? 'Nog eens kijken' : `Bekijk de talk · +${PUNTEN.talk} punten`}</a>`;
+    $('#kijktalk').onclick = () => { if (verdien(id, PUNTEN.talk, 'het kijken')) setTimeout(() => renderDetail(id), 300); };
+    return true;
+  }
+  return false;
+}
+function tekort(bn){
+  const nodig = bn.p - saldo();
+  sheet.innerHTML = `<h2 id="sh-kop">${esc(bn.wat)}</h2><p>Deze kost <b>${bn.p} punten</b>. U heeft er nu ${saldo()}, dus u komt er nog ${nodig} tekort.</p><p class="sub" style="margin:0">Lees een verhaal of bekijk een quote in het paarse vak, dan bent u er zo.</p>
+  <button class="hoofd" id="sh-verdien" type="button">Punten verdienen</button><button class="link" id="sh-nee" type="button">Sluiten</button>`;
+  sheet.onclick = e => { const b = e.target.closest('button'); if (!b) return; sluit(); if (b.id === 'sh-verdien') $('#s-punten').scrollIntoView({behavior:'smooth'}); };
+  sluier.classList.add('open');
+}
+let terugNaarPunten = false;
+$('#terug').addEventListener('click', () => { terugNaarPunten = true; location.hash = 'dossier'; });
+
+// ---------- jeroen ----------
+let jData = [], jGezien = null, geluid = false, actx = null;
+function piep(){
+  if (!geluid || !actx) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.frequency.value = 880; g.gain.setValueAtTime(.2, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .6);
+  o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + .6);
+}
+$('#j-geluid').addEventListener('click', () => {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); geluid = true; piep(); $('#j-geluid').textContent = 'Geluid staat aan'; }
+  catch(e){ $('#j-geluid').textContent = 'Geluid kan hier niet'; }
+});
+function renderJeroen(){
+  $('#j-preview').innerHTML = ['Echt','Maandag','Dinsdag','Woensdag'].map((n,i) => `<button class="chip" data-p="${i}" aria-pressed="${preview()===i}">${n}</button>`).join('');
+  const lbl = {nieuw:'Nieuw', onderweg:'Onderweg', gedaan:'Gedaan'};
+  if (!db){ $('#j-lijst').innerHTML = `<p class="noot">Gedeelde aanvragen zijn hier niet bereikbaar. Roos stuurt je dan een appje vanuit het dossier.</p>`; return; }
+  $('#j-lijst').innerHTML = jData.length ? jData.map(a => `<div class="rij"><div><b>${esc(a.wat)}</b><div class="info" style="font-size:14px;color:var(--zacht)">${new Date(a.tijd).toLocaleString('nl-NL',{weekday:'short',hour:'2-digit',minute:'2-digit'})} · <span class="b-${esc(a.status)}">${lbl[a.status]||esc(a.status)}</span></div></div><div class="knoppen"><button class="klein" data-s="onderweg" data-id="${esc(a.id)}">Onderweg</button><button class="klein" style="background:var(--groen)" data-s="gedaan" data-id="${esc(a.id)}">Gedaan</button></div></div>`).join('') : `<p class="noot">Nog geen aanvragen. Rustig genieten dus.</p>`;
+  const nieuw = jData.filter(a => a.status === 'nieuw').length;
+  document.title = nieuw ? `(${nieuw}) FACK aanvragen` : 'FACK Reisdossier';
+}
+$('#v-jeroen').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p !== undefined){ opslag.set('preview', +b.dataset.p); gekozen = null; renderJeroen(); toast(+b.dataset.p ? 'Dossier toont nu tot en met ' + DAGEN[+b.dataset.p-1].naam : 'Dossier volgt weer de echte datum'); }
+  else if (b.dataset.s && db){ b.disabled = true; try { await db.doc('aanvragen/'+b.dataset.id).update({status:b.dataset.s}); } catch(err){ toast('Opslaan lukte niet'); } b.disabled = false; }
+  else if (b.id === 'j-reset'){ $('#j-zeker').classList.remove('verborgen'); $('#j-nee').focus(); }
+  else if (b.id === 'j-nee'){ $('#j-zeker').classList.add('verborgen'); }
+  else if (b.id === 'j-ja'){
+    staat = {gedaan:{}, extra:0, verdiend:{}, uit:0}; mijn = []; post = {gezien:{}, open:{}, gevraagd:{}};
+    bewaar(); bewaarPost(); toonN = 3; $('#j-zeker').classList.add('verborgen'); toast('Gereset. Roos begint weer met ' + WELKOM + ' punten.');
+  }
+  else if (b.id === 'j-test'){ if (!db){ toast('Geen gedeelde opslag hier'); return; } try { await db.collection('aanvragen').doc('test'+Date.now()).set({id:'test'+Date.now(), wat:'TEST · even kijken of het werkt', sleutel:'test', tijd:Date.now(), status:'nieuw'}); toast('Testaanvraag verstuurd'); } catch(err){ toast('Testaanvraag lukte niet'); } }
+});
+
+// ---------- gedeelde opslag ----------
+(async () => {
+  try { db = window.claude ? await window.claude.use('db') : null; } catch(e){ db = null; }
+  if (!db){ if (location.hash === '#jeroen') renderJeroen(); return; }
+  const timer = setTimeout(() => { if (location.hash === '#jeroen') $('#j-uitleg').textContent = 'De aanvragen zijn nog niet bereikbaar. Even geduld.'; }, 10000);
+  db.collection('aanvragen').orderBy('tijd','desc').limit(100).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    jData = snap.docs.map(d => d.data()).filter(Boolean);
+    const ids = new Set(jData.map(a => a.id));
+    if (jGezien && jData.some(a => !jGezien.has(a.id) && a.status === 'nieuw')) piep();
+    jGezien = ids;
+    // status terug naar Roos
+    let veranderd = false;
+    mijn.forEach(m => { const x = jData.find(a => a.id === m.id); if (x && x.status !== m.status){ m.status = x.status; veranderd = true; } });
+    if (veranderd){ bewaar(); if (!$('#v-dossier').classList.contains('verborgen')) renderStatus(); }
+    if (location.hash === '#jeroen') renderJeroen();
+  }, () => { clearTimeout(timer); });
+})();
+
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
