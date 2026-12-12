@@ -214,6 +214,7 @@ button.pil{border:0;min-height:40px}
   <div class="sectie">
     <h2>Bonusknoppen</h2>
     <p class="sub">Eén tik en Jeroen komt in actie. Elke knop kost punten; die verdient u in het paarse vak hieronder.</p>
+    <p class="noot verborgen" id="b-slot" style="margin-bottom:10px">De bonusknoppen gaan open op maandag 21 december.</p>
     <div class="raster" id="bonus"></div>
   </div>
 
@@ -221,6 +222,7 @@ button.pil{border:0;min-height:40px}
     <div class="inspi">
       <h2>Punten verdienen</h2>
       <p class="isub">Lees, kijk en laat u inspireren. Alles levert één keer punten op.</p>
+      <p class="isub verborgen" id="p-slot" style="font-weight:600;opacity:1">Punten verdienen kan vanaf maandag 21 december.</p>
       <div class="lijst" id="verdien"></div>
       <button class="geelknop" id="meer" type="button">Bekijk meer</button>
     </div>
@@ -390,7 +392,8 @@ function renderDossier(){
   renderPaneel();
   const sal = saldo();
   $('#saldo').textContent = sal;
-  $('#bonus').innerHTML = BONUS.map((b,i) => `<button class="tegel ${sal < b.p ? 'duur' : ''}" data-bonus="${i}" aria-label="${b.wat}, ${b.p} punten"><span class="rij1"><svg class="mini" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 15A12 12 0 0 1 27 15" fill="none" stroke="${KLEUR[i%6]}" stroke-width="5" stroke-linecap="round"/></svg><span class="prijs">${b.p} ★</span></span>${b.wat}</button>`).join('');
+  $('#b-slot').classList.toggle('verborgen', tripOpen()); $('#p-slot').classList.toggle('verborgen', tripOpen());
+  $('#bonus').innerHTML = BONUS.map((b,i) => `<button class="tegel ${sal < b.p || !tripOpen() ? 'duur' : ''}" data-bonus="${i}" aria-label="${b.wat}, ${b.p} punten"><span class="rij1"><svg class="mini" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 15A12 12 0 0 1 27 15" fill="none" stroke="${KLEUR[i%6]}" stroke-width="5" stroke-linecap="round"/></svg><span class="prijs">${b.p} ★</span></span>${b.wat}</button>`).join('');
   renderVerdien();
   renderStatus(); renderBol();
 }
@@ -440,6 +443,7 @@ $('#v-dossier').addEventListener('click', e => {
     if (staat.gedaan[id]) toast('Afgevinkt. Goed bezig met niksen.');
     bewaar(); renderDossier();
   } else if (b.dataset.bonus !== undefined){
+    if (!tripOpen()) return toast('Vanaf maandag 21 december te gebruiken.');
     const bn = BONUS[+b.dataset.bonus];
     if (saldo() < bn.p) tekort(bn); else vraag(bn.wat, 'bonus-'+bn.id, false, bn.p);
   } else if (b.dataset.wens){
@@ -447,6 +451,7 @@ $('#v-dossier').addEventListener('click', e => {
     vraag(w.wat + (w.film ? '' : ' · ' + w.info) + ' (' + DAGEN[gekozen].naam + ')', 'wens-'+w.id+'-'+gekozen, w.film);
   } else if (b.id === 'bus'){ openPost(); }
   else if (b.id === 'pil'){ $('#s-punten').scrollIntoView({behavior:'smooth'}); }
+  else if ((b.id === 'meer' || b.dataset.item) && !tripOpen()){ toast('Vanaf maandag 21 december te gebruiken.'); }
   else if (b.id === 'meer'){ toonN += 3; renderVerdien(); }
   else if (b.dataset.item){ location.hash = b.dataset.item; }
 });
@@ -603,7 +608,7 @@ function renderVerdien(){
   const vd = Object.assign({}, staat.verdiend || {});
   const gezien = fotosGezien(); vd.album = gezien === FOTOS ? 1 : 0;
   const alle = items().sort((a,b) => (!!vd[a.id]) - (!!vd[b.id]));
-  $('#verdien').innerHTML = alle.slice(0, toonN).map((x,i) => `<button class="vh ${vd[x.id]?'klaar':''}" data-item="${x.id}"><span class="stip" style="background:${KLEUR[i%6]};margin-top:5px"></span><span class="tx"><span class="kop">${x.titel}</span>${x.zin?`<span class="zin">${x.zin}</span>`:''}<span class="door">${x.door}</span></span><span class="ptn ${vd[x.id]?'af':''}">${vd[x.id]?'✓':'+'+(x.soort==='album' ? (FOTOS-gezien)*PUNTEN.foto : x.p)}</span></button>`).join('');
+  $('#verdien').innerHTML = alle.slice(0, toonN).map((x,i) => `<button class="vh ${vd[x.id]?'klaar':''}" ${tripOpen()?'':'style="opacity:.6"'} data-item="${x.id}"><span class="stip" style="background:${KLEUR[i%6]};margin-top:5px"></span><span class="tx"><span class="kop">${x.titel}</span>${x.zin?`<span class="zin">${x.zin}</span>`:''}<span class="door">${x.door}</span></span><span class="ptn ${vd[x.id]?'af':''}">${vd[x.id]?'✓':'+'+(x.soort==='album' ? (FOTOS-gezien)*PUNTEN.foto : x.p)}</span></button>`).join('');
   $('#meer').classList.toggle('verborgen', toonN >= alle.length);
 }
 const fotosGezien = () => { let n = 0; for (let i = 1; i <= FOTOS; i++) if ((staat.verdiend||{})['foto-'+i]) n++; return n; };
@@ -629,7 +634,9 @@ function renderAlbum(){
   al.onkeydown = e => { if (e.key === 'ArrowRight') ga(huidig + 1); if (e.key === 'ArrowLeft') ga(huidig - 1); };
   al.tabIndex = 0;
 }
+const tripOpen = () => isOpen(0);
 function renderDetail(id){
+  if (!tripOpen()) return false;
   if (id === 'album'){ renderAlbum(); return true; }
   const vd = staat.verdiend || {};
   const vi = VERHALEN.findIndex(v => v.id === id);
