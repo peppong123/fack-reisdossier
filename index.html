@@ -370,7 +370,6 @@ $('#f-code').addEventListener('submit', e => {
 const nu = () => { const p = preview(); return p ? new Date(2026, 11, 20 + p, 12, 0) : new Date(); };
 // Postvak: berichten verschijnen vanaf 'vanaf' (lokale tijd van Roos' telefoon)
 const POST = [
-  {id:'cadeau-21', soort:'cadeau', dag:'maandag 21 december', vanaf:new Date(2026,11,21,7,0)},
   {id:'cadeau-22', soort:'cadeau', dag:'dinsdag 22 december', vanaf:new Date(2026,11,22,7,0)},
   {id:'cadeau-23', soort:'cadeau', dag:'woensdag 23 december', vanaf:new Date(2026,11,23,7,0)}
   // later: {id:'…', soort:'bericht', dag:'…', vanaf:…, kop:'…', tekst:'…'} of soort:'video' met src:'/_blob/…'
