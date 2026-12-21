@@ -87,6 +87,13 @@ a{color:var(--blauw)}
 .kaart .t{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:13px;color:var(--zacht);white-space:nowrap}
 .kaart .wat{font-weight:600;font-size:16px;line-height:1.3}
 .kaart .info{font-size:14px;color:var(--zacht)}
+.kaart.weg{opacity:.55}
+.kaart.weg .wat,.kaart.weg .info,.kaart.weg .t{text-decoration:line-through;text-decoration-thickness:2px}
+.kaart.nieuw{box-shadow:inset 0 0 0 2px rgba(235,185,64,.9)}
+.label.upd{background:#FBEFC8;color:#8A6410}
+.spoedbeeld{display:block;width:100%;max-height:52vh;object-fit:cover;object-position:center 40%;border-radius:16px}
+.paneel .los{margin-bottom:10px}
+.paneel .dicht{position:relative}
 .vink{flex:none;border:2px solid #D8C7AE;background:#fff;border-radius:22px;width:44px;height:44px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;color:var(--blauw)}
 .vink.aan{background:var(--groen);border-color:var(--groen);color:#fff}
 .label{display:inline-block;font-size:12px;font-weight:600;background:#F3E6D2;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px;color:var(--zacht)}
@@ -292,7 +299,8 @@ const DAGEN = [
     {id:'ma3', t:'14:30', wat:'In bed met thee, chocola en een serie', info:'En met elkaar', p:30}
   ], noot:'De avond is vrij. Kies hieronder een extraatje, of doe helemaal niks. Ook dat telt.'},
   {nr:22, naam:'dinsdag', kleur:'#E08A3C', titel:'Dinsdag: uitslapen', items:[
-    {id:'di1', t:'Ochtend', wat:'Uitslapen met ontbijt op bed', info:'Wekker uit. Het ontbijt komt naar u toe.', p:20},
+    {id:'di1', t:'Ochtend', wat:'Uitslapen met ontbijt op bed', info:'Wekker uit. Het ontbijt komt naar u toe.', p:20, weg:true},
+    {id:'di1b', t:'09:30', wat:'Ontbijt bij Billy’s', info:'Aangepast na spoedoverleg van de federatie', p:20, nieuw:true},
     {id:'di2', t:'10:00', wat:'Wandelen op de Mookerheide', info:'Met Maia', p:20, voorstel:true},
     {id:'di3', t:'Middag', wat:'Lunch in de stad', info:'Twee wijntjes en wat tipsy shopping', p:30, voorstel:true}
   ], noot:'Een voorstel is een voorstel. U mag het met een glimlach afwijzen.'},
@@ -347,7 +355,7 @@ function route(){
   if (location.hash === '#jeroen'){ toon('jeroen'); renderJeroen(); return; }
   if (!opslag.get('ok', false)) return toon('login');
   if (location.hash.length > 1 && renderDetail(location.hash.slice(1))){ toon('verhaal'); return; }
-  toon('dossier'); renderDossier(); introBijEersteBezoek();
+  toon('dossier'); renderDossier(); popupBijBezoek(3000);
   if (terugNaarPunten){ terugNaarPunten = false; $('#s-punten').scrollIntoView(); }
 }
 
@@ -370,6 +378,7 @@ $('#f-code').addEventListener('submit', e => {
 const nu = () => { const p = preview(); return p ? new Date(2026, 11, 20 + p, 12, 0) : new Date(); };
 // Postvak: berichten verschijnen vanaf 'vanaf' (lokale tijd van Roos' telefoon)
 const POST = [
+  {id:'spoed-billys', soort:'spoed', dag:'maandag 21 december', vanaf:new Date(2026,11,21,0,0), kop:'Spoedoverleg', tekst:'De federatie heeft overleg gehad. Het programma van morgen is aangepast.', img:'fotos/spoedoverleg.jpg'},
   {id:'cadeau-22', soort:'cadeau', dag:'dinsdag 22 december', vanaf:new Date(2026,11,22,7,0)},
   {id:'cadeau-23', soort:'cadeau', dag:'woensdag 23 december', vanaf:new Date(2026,11,23,7,0)}
   // later: {id:'…', soort:'bericht', dag:'…', vanaf:…, kop:'…', tekst:'…'} of soort:'video' met src:'/_blob/…'
@@ -403,7 +412,10 @@ function renderPaneel(){
   el.className = 'paneel l' + i;
   const T = t => open ? t : nep(t);
   const vink = it => { const aan = !!staat.gedaan[it.id]; return `<button class="vink ${aan?'aan':''}" data-vink="${it.id}" aria-pressed="${aan}" aria-label="${it.wat}: ${aan?'gedaan':'afvinken'}">${aan?'✓':''}</button>`; };
-  const items = d.items.map(it => `<div class="kaart"><span class="stip" style="background:${d.kleur}"></span><div class="tx"><div class="t">${T(it.t)}</div><div class="wat">${T(it.wat)}${it.voorstel?'<span class="label">voorstel</span>':''}</div><div class="info">${T(it.info)}</div></div></div>`).join('');
+  const kaart = (it, T) => `<div class="kaart${it.weg?' weg':''}${it.nieuw?' nieuw':''}"><span class="stip" style="background:${it.weg?'#B9AC9C':d.kleur}"></span><div class="tx"><div class="t">${T(it.t)}</div><div class="wat">${T(it.wat)}${it.voorstel?'<span class="label">voorstel</span>':''}${it.nieuw?'<span class="label upd">update</span>':''}</div><div class="info">${T(it.info)}</div></div></div>`;
+  // gewijzigde items (weg/nieuw) zijn altijd leesbaar, ook als de dag nog op slot zit
+  const items = d.items.filter(it => open || !(it.weg || it.nieuw)).map(it => kaart(it, T)).join('');
+  const los = open ? '' : d.items.filter(it => it.weg || it.nieuw).map(it => kaart(it, t => t)).join('');
   let upg = '';
   if (i < 2){
     const lijst = WENSEN.filter(w => !w.alleen || w.alleen === i);
@@ -415,7 +427,8 @@ function renderPaneel(){
   const inhoud = `<div class="lijst">${items}</div><p class="noot" style="margin-top:8px">${T(d.noot)}</p>${upg}`;
   if (open){ el.innerHTML = inhoud; return; }
   const nachten = Math.max(1, Math.round((dagDatum(i) - vandaag()) / 864e5));
-  el.innerHTML = `<div class="wazig" aria-hidden="true">${inhoud}</div><div class="slot"><div><span class="grt">${nachten}</span><span class="kop">${nachten===1?'nachtje':'nachtjes'} slapen</span><p class="sub" style="margin:6px 0 0">Strikt geheim tot ${d.naam} ${d.nr} december. Niet vragen aan de afzender. Hij weet van niks.</p></div></div>`;
+  const slot = `<div class="slot"><div><span class="grt">${nachten}</span><span class="kop">${nachten===1?'nachtje':'nachtjes'} slapen</span><p class="sub" style="margin:6px 0 0">Strikt geheim tot ${d.naam} ${d.nr} december. Niet vragen aan de afzender. Hij weet van niks.</p></div></div>`;
+  el.innerHTML = los ? `<div class="lijst los">${los}</div><div class="dicht"><div class="wazig" aria-hidden="true">${inhoud}</div>${slot}</div>` : `<div class="wazig" aria-hidden="true">${inhoud}</div>${slot}`;
 }
 function renderStatus(){
   $('#s-status').classList.toggle('verborgen', !mijn.length);
@@ -458,7 +471,7 @@ $('#v-dossier').addEventListener('click', e => {
 
 // ---------- aanvraag-sheet ----------
 const sluier = $('#sluier'), sheet = $('#sheet');
-function sluit(){ sheet.querySelectorAll('video').forEach(v => v.pause()); sluier.classList.remove('open'); }
+function sluit(){ sheet.querySelectorAll('video').forEach(v => v.pause()); sluier.classList.remove('open'); popupBijBezoek(900); }
 sluier.addEventListener('click', e => { if (e.target === sluier) sluit(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') sluit(); });
 
@@ -522,10 +535,17 @@ function openIntro(){
   sheet.onclick = e => { if (e.target.closest('#sh-klaar')) sluit(); };
   sluier.classList.add('open');
 }
+// Pop-ups bij openen: eerst het uitlegfilmpje (eenmalig), daarna elk nog niet gezien spoedbericht of cadeautje, één voor één
 let introT = null;
-function introBijEersteBezoek(){
-  if (opslag.get('intro', false) || introT) return;
-  introT = setTimeout(() => { introT = null; if (!$('#v-dossier').classList.contains('verborgen') && !sluier.classList.contains('open')) openIntro(); }, 3000);
+const volgendePopup = () => zichtbarePost().filter(m => (m.soort === 'spoed' || m.soort === 'cadeau') && !post.gezien[m.id]).pop();
+function popupBijBezoek(ms){
+  if (introT || (opslag.get('intro', false) && !volgendePopup())) return;
+  introT = setTimeout(() => {
+    introT = null;
+    if ($('#v-dossier').classList.contains('verborgen') || sluier.classList.contains('open')) return;
+    if (!opslag.get('intro', false)) return openIntro();
+    const m = volgendePopup(); if (m) openPost(m.id);
+  }, ms);
 }
 
 // ---------- postvak ----------
@@ -536,8 +556,9 @@ function confetti(){
   c.innerHTML = Array.from({length:70}, () => `<i style="left:${Math.random()*100}vw;top:${-10-Math.random()*30}px;background:${KLEUR[Math.floor(Math.random()*6)]};--dx:${(Math.random()-.5)*160}px;animation-delay:${Math.random()*.4}s"></i>`).join('');
   document.body.appendChild(c); setTimeout(() => c.remove(), 2400);
 }
+let postAlleen = null; // id van één bericht als pop-up, null = heel postvak
 function renderPost(){
-  const lijst = zichtbarePost();
+  const lijst = zichtbarePost().filter(m => !postAlleen || m.id === postAlleen);
   const kaart = m => {
     const nieuw = !post.gezien[m.id] ? ' nieuw' : '';
     if (m.soort === 'cadeau'){
@@ -547,19 +568,24 @@ function renderPost(){
       else body = `${PAKJE.replace('class="pakje"','class="pakje open"')}<p>Stuur Jeroen dit appje, dan komt hij eraan met uw cadeautje.</p><a class="hoofd" href="${waLink('FACK: Roos wil haar cadeautje van ' + m.dag + ' nu!')}" target="_blank" rel="noopener">Stuur appje naar Jeroen</a>`;
       return `<div class="brief${nieuw}"><div class="wanneer">${m.dag}</div><h3>Er staat een cadeautje voor u klaar</h3>${body}</div>`;
     }
+    if (m.soort === 'spoed') return `<div class="brief${postAlleen ? '' : nieuw}"><div class="wanneer">${m.dag}</div>${postAlleen ? '' : `<h3>${esc(m.kop)}</h3>`}<p style="font-weight:600">${esc(m.tekst)}</p><img class="spoedbeeld" src="${m.img}" alt="Spoedoverleg van de federatie bij het prikbord: ontbijt bij Billy’s direct gaan inplannen">${nu() < new Date(2026,11,23) ? '<button class="hoofd" data-dinsdag="1">Bekijk het nieuwe programma</button>' : ''}</div>`;
     if (m.soort === 'video') return `<div class="brief${nieuw}"><div class="wanneer">${m.dag}</div><h3>${esc(m.kop||'Dienstmededeling')}</h3><video controls playsinline preload="metadata" src="${m.src}" style="width:100%;border-radius:12px"></video>${m.tekst?`<p>${esc(m.tekst)}</p>`:''}</div>`;
     return `<div class="brief${nieuw}"><div class="wanneer">${m.dag}</div><h3>${esc(m.kop||'Bericht')}</h3><p>${esc(m.tekst||'')}</p></div>`;
   };
   const uitleg = `<div class="brief"><div class="wanneer">Van de directie</div><h3>De uitleg van de federatie</h3><p>Het filmpje waarin de directie uitlegt hoe alles werkt.</p><button class="hoofd" data-intro="1">Bekijk de uitleg</button></div>`;
-  sheet.innerHTML = `<div class="shkop"><h2 id="sh-kop">Postvak</h2><button class="kruis" id="sh-klaar" type="button" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2119" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="post">${lijst.map(kaart).join('')}${uitleg}</div>`;
+  const kop = !postAlleen ? 'Postvak' : (lijst[0] && lijst[0].soort === 'spoed') ? 'Spoedoverleg' : 'Er is post voor u';
+  const voet = postAlleen ? `<p class="sub" style="margin:0;font-size:14px">Dit bericht blijft in uw postvak staan, rechtsboven.</p>` : uitleg;
+  sheet.innerHTML = `<div class="shkop"><h2 id="sh-kop">${kop}</h2><button class="kruis" id="sh-klaar" type="button" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2119" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="post">${lijst.map(kaart).join('')}${voet}</div>`;
 }
-function openPost(){
+function openPost(alleen){
+  postAlleen = alleen || null;
   renderPost();
-  zichtbarePost().forEach(m => post.gezien[m.id] = true); bewaarPost(); renderBol();
+  zichtbarePost().forEach(m => { if (!postAlleen || m.id === postAlleen) post.gezien[m.id] = true; }); bewaarPost(); renderBol();
   sheet.onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'sh-klaar' || b.closest('#sh-klaar')) return sluit();
     if (b.dataset.intro) return openIntro();
+    if (b.dataset.dinsdag){ sluit(); gekozen = 1; renderDossier(); $('#dagen').scrollIntoView({behavior:'smooth', block:'start'}); return; }
     if (b.dataset.uitpak){
       b.disabled = true; const svg = b.previousElementSibling; svg && svg.classList.add('open'); confetti();
       setTimeout(() => { post.open[b.dataset.uitpak] = true; bewaarPost(); renderPost(); }, 800);
