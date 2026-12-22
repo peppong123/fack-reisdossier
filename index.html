@@ -91,6 +91,8 @@ a{color:var(--blauw)}
 .kaart.weg .wat,.kaart.weg .info,.kaart.weg .t{text-decoration:line-through;text-decoration-thickness:2px}
 .kaart.nieuw{box-shadow:inset 0 0 0 2px rgba(235,185,64,.9)}
 .label.upd{background:#FBEFC8;color:#8A6410}
+.label.let{background:#F7DCD5;color:#A3321F}
+.kaart.alt{margin-left:18px}
 .spoedbeeld{display:block;width:100%;max-height:52vh;object-fit:cover;object-position:center 40%;border-radius:16px}
 .paneel .los{margin-bottom:10px}
 .paneel .dicht{position:relative}
@@ -302,7 +304,9 @@ const DAGEN = [
     {id:'di1', t:'Ochtend', wat:'Uitslapen met ontbijt op bed', info:'Wekker uit. Het ontbijt komt naar u toe.', p:20, weg:true},
     {id:'di1b', t:'09:30', wat:'Ontbijt bij Billy’s', info:'Aangepast na spoedoverleg van de federatie', p:20, nieuw:true},
     {id:'di2', t:'12:00', wat:'Wandelen op de Mookerheide', info:'Met Maia', p:20, voorstel:true},
-    {id:'di3', t:'Middag', wat:'Lunch in de stad', info:'Twee wijntjes en wat tipsy shopping', p:30, voorstel:true}
+    {id:'di3', t:'Middag', wat:'Lunch in de stad', info:'Twee wijntjes en wat tipsy shopping', p:30, voorstel:true, let:'vervalt mogelijk'},
+    {id:'di4', t:'Alternatief', wat:'Filmmiddag', info:'In plaats van filmavond', p:20, alt:true},
+    {id:'di5', t:'Alternatief', wat:'Regenboogmeditatie + dutje in bed', info:'', p:20, alt:true}
   ], noot:'Een voorstel is een voorstel. U mag het met een glimlach afwijzen.'},
   {nr:23, naam:'woensdag', kleur:'#4F8A55', titel:'Woensdag: uit eten', items:[
     {id:'wo1', t:'17:45', wat:'Uit eten bij Merano', info:'Nijmegen. Jannah past op Cas.', p:40}
@@ -412,7 +416,7 @@ function renderPaneel(){
   el.className = 'paneel l' + i;
   const T = t => open ? t : nep(t);
   const vink = it => { const aan = !!staat.gedaan[it.id]; return `<button class="vink ${aan?'aan':''}" data-vink="${it.id}" aria-pressed="${aan}" aria-label="${it.wat}: ${aan?'gedaan':'afvinken'}">${aan?'✓':''}</button>`; };
-  const kaart = (it, T) => `<div class="kaart${it.weg?' weg':''}${it.nieuw?' nieuw':''}"><span class="stip" style="background:${it.weg?'#B9AC9C':d.kleur}"></span><div class="tx"><div class="t">${T(it.t)}</div><div class="wat">${T(it.wat)}${it.voorstel?'<span class="label">voorstel</span>':''}${it.nieuw?'<span class="label upd">update</span>':''}</div><div class="info">${T(it.info)}</div></div></div>`;
+  const kaart = (it, T) => `<div class="kaart${it.weg?' weg':''}${it.nieuw||it.alt?' nieuw':''}${it.alt?' alt':''}"><span class="stip" style="background:${it.weg?'#B9AC9C':d.kleur}"></span><div class="tx"><div class="t">${T(it.t)}</div><div class="wat">${T(it.wat)}${it.voorstel?'<span class="label">voorstel</span>':''}${it.nieuw?'<span class="label upd">update</span>':''}${it.let?`<span class="label let">! ${it.let}</span>`:''}</div>${it.info?`<div class="info">${T(it.info)}</div>`:''}</div></div>`;
   // gewijzigde items (weg/nieuw) zijn altijd leesbaar, ook als de dag nog op slot zit
   const items = d.items.filter(it => open || !(it.weg || it.nieuw)).map(it => kaart(it, T)).join('');
   const los = open ? '' : d.items.filter(it => it.weg || it.nieuw).map(it => kaart(it, t => t)).join('');
